@@ -19,17 +19,19 @@ import GitHubCard from '../../../src/components/GitHubCard.astro';
 
 A few weeks ago I turned a 2015 Raspberry Pi into a [bird listening station](/posts/birdstation/). It sits in a weatherproof box on a shelf in the garden and streams what it hears to my home server. The server tells me which birds were singing. I was pretty happy with that.
 
-Then I bought a trail camera...
+But the engineer in me sees a working setup mostly as something to build on. The birdbox could hear the garden, and that was it. A lot of what lives out there doesn't sing, and most of it comes out when I'm asleep. What else could I add to it? What else was there to find out about my own garden?
+
+So I started exploring.
 
 ### Marks in the grass
 
 I'd looked at trail cameras before, but they never convinced me. They looked cheap, came with dodgy apps, and getting the footage off meant walking up to the camera and fighting with that app on your phone.
 
-Then, while building the bird station, I started wondering. What if something could talk to a trail camera itself and pull the footage off, without me ever touching the app? Then maybe the clips could go to a web server that bundles them. Just like the bird station: a capture device in the garden, and a server in the house that shows what it caught. It could even run a few models on the clips to tell me which animal walked by.
+Then, while building the [bird station](/posts/birdstation/), I started wondering. What if something could talk to a trail camera itself and pull the footage off, without me ever touching the app? Then maybe the clips could go to a web server that bundles them. Just like the bird station: a capture device in the garden, and a server in the house that shows what it caught. It could even run a few models on the clips to tell me which animal walked by.
 
 I'd also been finding odd marks in the grass. I wanted to know what was roaming around the garden at night. The previous owners once spotted a fox here. High hopes, I know. But as you can see, all of this together ended with me buying a trail camera and going for it.
 
-I did some research before I started the project, a sort of feasibility check. I went looking for a camera I could talk to without its app, with a rechargeable battery, okay footage, and ideally a solar panel. Geek IT Guide had already shown in [Wifi BLE Trailcam Investigation](https://geekitguide.com/wifi-ble-trailcam-investigation-part-1/) that one of these cameras wakes up when you write `BT_KEY_ON` to it over Bluetooth, and then opens a Wi-Fi hotspot of its own ([Hackaday picked it up too](https://hackaday.com/2023/07/18/reverse-engineering-reveals-hidden-api-in-abandonware-trail-camera)). Cameras from that family were the ones to look at, and I ended up with the Denver WSW-8120. It charges over USB-C and has a small solar panel on the front, so I don't have to climb into the bushes every two weeks with a box of AA batteries. And apart from the fact that I can talk to it, price-wise it's the best one you can get with all these features, for just 60 euros.
+I did some research before I started the project, a sort of feasibility check. I went looking for a camera I could talk to without its app, with a rechargeable battery, okay footage, and ideally a solar panel. Geek IT Guide had already shown in [Wifi BLE Trailcam Investigation](https://geekitguide.com/wifi-ble-trailcam-investigation-part-1/) that one of these cameras wakes up when you write `BT_KEY_ON` to it over Bluetooth, and then opens a Wi-Fi hotspot of its own. Cameras from that family were the ones to look at, and I ended up with the Denver WSW-8120. It charges over USB-C and has a small solar panel on the front, so I don't have to climb into the bushes every two weeks with a box of AA batteries. And apart from the fact that I can talk to it, price-wise it's the best one you can get with all these features, for just 60 euros.
 
 ![The camouflage-green Denver trail camera strapped to the trunk of the apple tree, solar panel on top, autumn leaves on the grass around it](camera_mounted.jpg)
 
@@ -61,7 +63,17 @@ Of course! [The birdbox](/posts/birdstation/).
 A Pi that's already in the garden, already on a network cable, and has three USB ports doing nothing. The ESP32 moved in with it.
 
 ```
-camera ──Bluetooth + Wi-Fi── ESP32 ──USB serial── Pi 2 ──network cable── home server
+trail camera
+     ▲  1. ESP32 wakes the camera over Bluetooth
+     │  2. ESP32 joins the camera's own Wi-Fi hotspot
+     ▼
+ESP32
+     │  3. ESP32 streams the camera's traffic over USB (serial)
+     ▼
+Pi 2, the birdbox
+     │  4. network cable
+     ▼
+home server with the dashboard
 ```
 
 - The **ESP32** wakes the camera over Bluetooth, keeps the connection open, joins the camera's hotspot, and from then on just passes packets. Every UDP packet from the camera goes down the USB cable to the Pi, and every packet from the Pi goes back up. It doesn't understand a byte of it and doesn't store anything.
