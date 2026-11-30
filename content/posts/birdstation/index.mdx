@@ -17,11 +17,11 @@ summary: "A Raspberry Pi 2 from 2015, an old headset and a PoE splitter from the
 ---
 import GitHubCard from '../../../src/components/GitHubCard.astro';
 
-It started with [Avian Visitors](https://theodore.net/projects/AvianVisitors/). That post made me realise the BirdNET model weights are open source, and that got me excited to do something with them myself. I knew the Cornell Lab of Ornithology, of course, the people behind the fantastic Merlin Bird ID app. I still use it sometimes when I'm out birding, for a second opinion.
+It started with [Avian Visitors](https://github.com/Twarner491/AvianVisitors). A colleague passed it on to me, because she knows I'm a bit of a loony birder and figured I might be interested. She figured right. I knew the Cornell Lab of Ornithology, of course, the people behind the fantastic Merlin Bird ID app. I still use it sometimes when I'm out birding, for a second opinion. What I didn't know is that the BirdNET model weights are open. Or that people build projects as amazing as Avian Visitors around them. That got me excited to build something myself.
 
-[BirdNET](https://birdnet.cornell.edu/), a neural network from the Cornell Lab and Chemnitz University of Technology, recognises thousands of species by sound, and projects like BirdNET-Pi turn a Raspberry Pi into a bird listening station. But they run the analysis on the Pi itself, so you need a Raspberry Pi 4 or 5, a decent microphone, maybe a fan, and a few hundred euros before you've heard a single robin.
+[BirdNET](https://birdnet.cornell.edu/) is a neural network from the Cornell Lab and Chemnitz University of Technology that recognises thousands of species by sound. Projects like BirdNET-Pi turn a Raspberry Pi into a bird listening station. But they run the analysis on the Pi itself, so you need a Raspberry Pi 4 or 5, a decent microphone, maybe a fan, and a few hundred euros before you've heard a single robin.
 
-Spending all that on a Raspberry Pi at today's inflated prices, just to listen to birds, felt like a bit much. It's not like I have piles of gold lying around. What I do have is piles of old electronics. So, almost in the spirit of Scrapyard Wars, I went through my stash and came out with a Raspberry Pi 2, a microphone and a PoE splitter. (If this had been Scrapyard Wars, I'd have dug up a "rusty" Raspberry Pi 5 that turned out to be brand new.)
+Spending all that on a Raspberry Pi at today's inflated prices, just to listen to birds, felt like a bit much. It's not like I have piles of gold lying around. What I do have is piles of old electronics. So, almost in the spirit of Scrapheap Challenge (you know, that TV show on Discovery Channel where two teams had to build something that actually worked out of a pile of scrap), I went through my stash and came out with a Raspberry Pi 2, a microphone and a PoE splitter. (If this had been TV, someone would have pulled a "rusty" Raspberry Pi 5 out of the pile that turned out to be brand new.)
 
 ### The junk pile
 
@@ -54,7 +54,7 @@ Someone's going to pull the cable sooner or later (that'll be me), reboot the Po
 
 {/* TODO Daan: result of the power-cut test. */}
 
-The headset is a stopgap, and I wanted to plug in a real microphone later without rebuilding anything. The setup picks the sound card by name instead of by number and picks the best sample rate it supports. I was surprised the headset records natively at 48 kHz. A minute of the live stream showed no clipping, low rumble from wind and traffic, and a 50 Hz hum from its cable. Luckily no birds live down there, so BirdNET-Go's high-pass filter takes that out for free. For faint flight calls high in the night sky, I'll need a proper microphone.
+The headset is temporary, and I wanted to plug in a real microphone later without rebuilding anything. The setup picks the sound card by name instead of by number and picks the best sample rate it supports. I was surprised the headset records natively at 48 kHz. A minute of the live stream showed no clipping, low rumble from wind and traffic, and a 50 Hz hum from its cable. Luckily no birds live down there, so BirdNET-Go's high-pass filter takes that out for free. For faint flight calls high in the night sky, I'll need a proper microphone.
 
 I was a bit lazy here, too. I wanted to write the SD card, plug in the Pi and SSH straight into it with most of it already set up. I've always hated the usual Raspberry Pi fiddling: an HDMI cable to a monitor, a keyboard, cables everywhere, and a USB charger that's always just too short, so you end up with the Pi on your lap, being drawn and quartered by its own cables.
 
@@ -74,11 +74,11 @@ The first real detection came the same afternoon: a great tit, at 97 to 99%.
 
 A microphone in the garden also hears the neighbours and anyone walking past. I only save short clips around detections. A speech detector throws out any clip with a human voice, and the rest are deleted after two weeks.
 
-### Two models walk into a garden
+### A flock of models
 
 BirdNET comes in two flavours: the classic v2.4 and the newer v3.0 with a regional model for Central Europe. At first I ran both on the same stream and let them merge their detections. Two models agreeing sounded like a good sign.
 
-Then I went through 156 detections by hand and marked each one right or wrong. That's where years of birding came in handy. I know a lot of calls, so confirming or rejecting a detection went quickly, and that made it easy to see how well each model really did. It was fun too, because I'd never spent that much time just listening carefully. Sometimes I had to look up a variation of a call, and I got to know some birds better along the way. Of the ones only v2.4 heard, 8% were right. Of the ones only v3.0 heard, 60% were right. When it was at least 70% sure, that went up to 92%. So v3.0 on its own beat both v2.4 and the two together. I dropped v2.4 and kept v3.0 at a 70% threshold, which also saved the cluster a CPU core.
+Then I went through 156 detections by hand and marked each one right or wrong. Having a bit of a trained ear makes that easier, but I still compared a lot of them with reference sound clips, and that's something I enjoy a lot. I'd never spent that much time just listening carefully. Sometimes I had to look up a variation of a call, and I got to know some birds better along the way. Of the ones only v2.4 heard, 8% were right. Of the ones only v3.0 heard, 60% were right. When it was at least 70% sure, that went up to 92%. So v3.0 on its own beat both v2.4 and the two together. I dropped v2.4 and kept v3.0 at a 70% threshold, which also saved the cluster a CPU core.
 
 v3.0 also knows frogs, grasshoppers, crickets and bats, but I switched most of those off, because they popped up on every weird noise.
 
@@ -88,11 +88,7 @@ BirdNET knows about 6,500 species, but it doesn't listen for all of them. A "ran
 
 I was curious about night migrants. On autumn nights thousands of birds fly over, calling to keep in touch, and a microphone pointed at the sky can pick them up. The ortolan bunting is a classic one. So I asked the range filter for its score in every week of the year. The highest was 0.0011, and the cut-off was 0.01. An ortolan could fly right over the microphone and the system would never say so. The same went for the nightjar, which breeds on the heath a few kilometres away.
 
-I checked the filter against five years of records from waarneming.nl, the Dutch observation platform. That's 17,333 bird observations of 181 species in the Renkum area. Even the long-eared owl would have been blocked in 51 of its 69 recorded sightings.
-
-Those records leave some birds out. waarneming.nl hides observations of sensitive species like owls and nesting raptors to protect them, so the birds you'd most like to catch are exactly the ones the data hides.
-
-The fix was the newer range model with a different cut-off, chosen so it only blocks 6 of those local observations, all out of season. I also let through 16 Dutch rarities the model would always rule out. For those, I set the confidence threshold to 85% (70% for the rest). Catching a rarity is the whole fun of a device that listens day and night, but that's also where BirdNET makes most of its mistakes.
+Still, I want the birdbox to be a bit opportunistic: listen for the very unlikely ones too, as long as they make sense for this spot. So I switched to the newer range model with a different cut-off and added a list of inclusions: 16 rarities the model would always rule out. I seeded that list with five years of local records from [waarneming.nl](https://waarneming.nl), the Dutch observation platform, to keep it grounded. Those get a confidence threshold of 85% (70% for the rest), because rarities are also where BirdNET makes most of its mistakes.
 
 The range model thought an American red squirrel and a trumpeter swan were just plausible enough for a Dutch village. Those went on an exclude list by hand.
 
