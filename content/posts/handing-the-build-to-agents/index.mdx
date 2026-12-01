@@ -43,7 +43,9 @@ The rules the agents worked by weren't mine. Every time something went wrong, th
 
 ### Two weeks of emulators
 
-No device, so for two weeks the device had to be fake.
+The X4 Pro was still on its way, and I had no intention of waiting two weeks for a parcel. But how do you build firmware for a device you don't have?
+
+You fake it. Twice, as it turned out.
 
 The first fake was an interactive mock-up made in [Claude Design](https://www.anthropic.com/news/claude-design-anthropic-labs). It had the device screen, a web console and a panel of "what if" switches (never linked, token revoked, a broken firmware download). That mock-up ended up being the spec. Its config parser generated test cases, and the C++ firmware has to give the same answer for every one of them, down to the line number and the error message.
 
